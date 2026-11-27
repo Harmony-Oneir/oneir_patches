@@ -1,0 +1,33 @@
+diff --git a/rosen/modules/render_service_base/src/platform/ohos/backend/native_buffer_utils.cpp b/rosen/modules/render_service_base/src/platform/ohos/backend/native_buffer_utils.cpp
+index d407f44378..f4247d07ff 100755
+--- a/rosen/modules/render_service_base/src/platform/ohos/backend/native_buffer_utils.cpp
++++ b/rosen/modules/render_service_base/src/platform/ohos/backend/native_buffer_utils.cpp
+@@ -55,7 +55,12 @@ bool GetNativeBufferFormatProperties(RsVulkanContext& vkContext, VkDevice device
+     nbProps->sType = VK_STRUCTURE_TYPE_NATIVE_BUFFER_PROPERTIES_OHOS;
+     nbProps->pNext = nbFormatProps;
+ 
+-    VkResult err = vkContext.GetRsVulkanInterface().vkGetNativeBufferPropertiesOHOS(device, nativeBuffer, nbProps);
++    auto getNativeBufferProperties = vkContext.GetRsVulkanInterface().vkGetNativeBufferPropertiesOHOS;
++    if (getNativeBufferProperties == nullptr) {
++        ROSEN_LOGE("NativeBufferUtils: vkGetNativeBufferPropertiesOHOS is not available");
++        return false;
++    }
++    VkResult err = getNativeBufferProperties(device, nativeBuffer, nbProps);
+     if (VK_SUCCESS != err) {
+         ROSEN_LOGE("NativeBufferUtils: vkGetNativeBufferPropertiesOHOS Failed ! %{public}d", err);
+         return false;
+diff --git a/rosen/modules/render_service_base/src/platform/ohos/backend/rs_vulkan_context.cpp b/rosen/modules/render_service_base/src/platform/ohos/backend/rs_vulkan_context.cpp
+index 59708cabe8..0e833a86d9 100644
+--- a/rosen/modules/render_service_base/src/platform/ohos/backend/rs_vulkan_context.cpp
++++ b/rosen/modules/render_service_base/src/platform/ohos/backend/rs_vulkan_context.cpp
+@@ -855,6 +855,10 @@ VKAPI_ATTR VkResult RsVulkanContext::HookedVkQueueSignalReleaseImageOHOS(VkQueue
+     const VkSemaphore* pWaitSemaphores, VkImage image, int32_t* pNativeFenceFd)
+ {
+     RsVulkanInterface& vkInterface = RsVulkanContext::GetSingleton().GetRsVulkanInterface();
++    if (vkInterface.vkQueueSignalReleaseImageOHOS == nullptr) {
++        RS_LOGE("%{public}s vkQueueSignalReleaseImageOHOS is not available", __func__);
++        return VK_ERROR_EXTENSION_NOT_PRESENT;
++    }
+     auto interfaceType = vkInterface.GetInterfaceType();
+     if (interfaceType == VulkanInterfaceType::UNPROTECTED_REDRAW ||
+         interfaceType == VulkanInterfaceType::PROTECTED_REDRAW) {
