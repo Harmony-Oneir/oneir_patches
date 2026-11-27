@@ -116,3 +116,64 @@ git -C foundation/graphic/graphic_2d apply --reverse $P
 
 ## Что пересобрать
 librender_service (цель render_service:librender_service).
+
+
+---
+
+# 0003-vulkan-check-ohos-extension-functions.patch
+
+Исправляет падение Render Service, когда Vulkan-драйвер не поддерживает расширения OpenHarmony
+для нативных буферов (`VK_OHOS_native_buffer` / `VK_OHOS_external_memory`).
+
+RS загружает функции этих расширений через `vkGetDeviceProcAddr` (`SetupDeviceProcAddresses()`
+в `rs_vulkan_context.cpp`). Если драйвер их не поддерживает, указатели остаются `NULL`, а код
+вызывает их без проверки. В результате поток `RSUniRenderThread` переходит по адресу 0 и падает
+с SIGSEGV, а из-за `critical` у `render_service` init останавливает `composer_host`, `allocator_host`
+и `foundation` и уходит в `reboot panic`.
+
+Патч добавляет проверку указателя в двух местах `librender_service_base`:
+
+- `native_buffer_utils.cpp`, `GetNativeBufferFormatProperties()`: без `vkGetNativeBufferPropertiesOHOS`
+  функция пишет ошибку в лог и возвращает `false`. Вызывающая `MakeFromNativeWindowBuffer()`
+  уже обрабатывает `false`;
+- `rs_vulkan_context.cpp`, `HookedVkQueueSignalReleaseImageOHOS()`: без `vkQueueSignalReleaseImageOHOS`
+  функция пишет ошибку и возвращает `VK_ERROR_EXTENSION_NOT_PRESENT`.
+
+С патчем RS не падает, а в `hilog` появляется `... is not available`. Буфер окна при этом в Vulkan
+не импортируется, то есть такая поверхность не отрисуется. Для реальной отрисовки нужен драйвер
+с этими расширениями или GLES-бэкенд RS.
+
+Затрагивает `librender_service_base.z.so` (её используют RS и клиенты, рисующие через RS).
+При поддерживаемых расширениях поведение не меняется.
+
+Issue на gitcode: [`openharmony/graphic_graphic_2d` (ссылка — после создания).](https://gitcode.com/openharmony/graphic_graphic_2d/issues/27024)
+
+## Применить
+
+```bash
+cd foundation/graphic/graphic_2d
+git apply --check ../../../oneir_patches/graphic_graphic_2d/0003-vulkan-check-ohos-extension-functions.patch
+git apply ../../../oneir_patches/graphic_graphic_2d/0003-vulkan-check-ohos-extension-functions.patch
+```
+
+После применения пересобрать графику:
+
+```bash
+prebuilts/build-tools/linux-x86/bin/ninja -C out/oneir -w dupbuild=warn oneir:oneir_graphics
+```
+
+## Откатить
+
+```bash
+cd foundation/graphic/graphic_2d
+git apply -R ../../../oneir_patches/graphic_graphic_2d/0003-vulkan-check-ohos-extension-functions.patch
+```
+
+## Проверить, применён ли патч
+
+```bash
+cd foundation/graphic/graphic_2d
+git apply -R --check ../../../oneir_patches/graphic_graphic_2d/0003-vulkan-check-ohos-extension-functions.patch \
+  && echo "применён" || echo "не применён"
+```
+
