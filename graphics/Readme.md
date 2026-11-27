@@ -146,7 +146,7 @@ RS загружает функции этих расширений через `v
 Затрагивает `librender_service_base.z.so` (её используют RS и клиенты, рисующие через RS).
 При поддерживаемых расширениях поведение не меняется.
 
-Issue на gitcode: [`openharmony/graphic_graphic_2d` (ссылка — после создания).](https://gitcode.com/openharmony/graphic_graphic_2d/issues/27024)
+Issue на gitcode: https://gitcode.com/openharmony/graphic_graphic_2d/issues/27024
 
 ## Применить
 
