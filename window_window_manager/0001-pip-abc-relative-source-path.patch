@@ -1,0 +1,22 @@
+diff --git a/resources/abc/pip/interface/BUILD.gn b/resources/abc/pip/interface/BUILD.gn
+index ae89b4baac..309f84cf4b 100644
+--- a/resources/abc/pip/interface/BUILD.gn
++++ b/resources/abc/pip/interface/BUILD.gn
+@@ -23,7 +23,7 @@ es2abc_gen_abc("gen_pip_content_abc") {
+ }
+ 
+ ohos_prebuilt_etc("file_pip_content_abc") {
+-  source = rebase_path(target_out_dir + "/pip_content.abc")
++  source = target_out_dir + "/pip_content.abc"
+   deps = [ ":gen_pip_content_abc" ]
+   part_name = "window_manager"
+   subsystem_name = "window"
+@@ -39,7 +39,7 @@ es2abc_gen_abc("gen_web_pip_content_abc") {
+ }
+ 
+ ohos_prebuilt_etc("file_web_pip_content_abc") {
+-  source = rebase_path(target_out_dir + "/web_pip_content.abc")
++  source = target_out_dir + "/web_pip_content.abc"
+   deps = [ ":gen_web_pip_content_abc" ]
+   part_name = "window_manager"
+   subsystem_name = "window"
