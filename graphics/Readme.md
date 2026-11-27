@@ -177,3 +177,34 @@ git apply -R --check ../../../oneir_patches/graphic_graphic_2d/0003-vulkan-check
   && echo "применён" || echo "не применён"
 ```
 
+## Статус в апстриме
+
+Ошибка есть в ветке `OpenHarmony-7.0-Release`. В `master` её уже исправили, но другим способом:
+в ходе рефакторинга Vulkan-контекста («迁移vulkanContext») код переехал в
+`rosen/modules/render_service_base/src/vulkan_context/`.
+
+В `master` функция `RsVulkanInterface::SetupDeviceProcAddresses()` (`vulkan_context/rs_vulkan_interface.cpp`)
+после загрузки всех функций устройства проверяет их разом и при отсутствии хотя бы одной,
+включая `vkGetNativeBufferPropertiesOHOS` и `vkQueueSignalReleaseImageOHOS`, возвращает `false`:
+
+```cpp
+bool isProcNotValid = !vkAllocateMemory || ... || !vkGetNativeBufferPropertiesOHOS || ...
+    || !vkQueueSignalReleaseImageOHOS || !vkQueueSubmit;
+if (isProcNotValid) {
+    ROSEN_LOGE("Could not acquire device proc addresses");
+    return false;
+}
+```
+
+Устройство Vulkan считается неработоспособным, и до вызовов расширений дело не доходит.
+
+В 7.0 та же функция (`rs_vulkan_context.cpp`) всегда возвращает `true`, и RS работает с частично
+загруженным устройством, а потом падает на первом вызове расширения. Перенести подход из `master`
+напрямую рискованно: в 7.0 `Init()` продолжает работу и после неудачного `CreateDevice()`, так что
+RS, скорее всего, упадёт в другом месте. Поэтому патч проверяет указатели в местах вызова.
+
+Патч нужен, пока стенд собирается из ветки 7.0. При переходе на `master` его можно удалить.
+
+Учти: в `master` на драйвере без расширений OpenHarmony RS вообще не создаст Vulkan-устройство.
+Для отрисовки там понадобится драйвер с `VK_OHOS_native_buffer`/`VK_OHOS_external_memory`
+или GLES-бэкенд RS.
