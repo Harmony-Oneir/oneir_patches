@@ -1,0 +1,89 @@
+diff --git a/adapter/ohos/osal/js_accessibility_manager.cpp b/adapter/ohos/osal/js_accessibility_manager.cpp
+index 5e2b4e47dae..ce5922a125b 100644
+--- a/adapter/ohos/osal/js_accessibility_manager.cpp
++++ b/adapter/ohos/osal/js_accessibility_manager.cpp
+@@ -81,9 +81,9 @@ constexpr int32_t MIN_NUM = 2;
+ constexpr int32_t MAX_CANDIDATE_ID_NUMBER = 3;
+ constexpr int64_t INVALID_NODE_ID = -1;
+ constexpr int32_t ACCESSIBILITY_FOCUS_WITHOUT_EVENT = -2100001;
+-constexpr uint64_t WEB_MAX_ELEMENT_ID = 0xFFFFFFFFFF;
+-constexpr int32_t WEB_TREE_MODE = 8;
+-constexpr size_t MAX_DUMP_INFO_SIZE = 5000;
++[[maybe_unused]] constexpr uint64_t WEB_MAX_ELEMENT_ID = 0xFFFFFFFFFF;
++[[maybe_unused]] constexpr int32_t WEB_TREE_MODE = 8;
++[[maybe_unused]] constexpr size_t MAX_DUMP_INFO_SIZE = 5000;
+ constexpr char DETACH_FOCUS_LOG_PREFIX[] = "[DetachFocusFallback]";
+ constexpr char WEB_ACC_ID_PARAM[] = "-webAccId";
+ constexpr char WEB_ACC_FUN_PARAM[] = "-webAccFun";
+@@ -126,7 +126,7 @@ FocusMoveResult BuildWebFocusMoveResult(FocusMoveResultType resultType)
+     };
+ }
+ 
+-void SetWebFocusMoveSearchWithConditionFailResult(
++[[maybe_unused]] void SetWebFocusMoveSearchWithConditionFailResult(
+     AccessibilityElementOperatorCallback& callback, FocusMoveResultType resultType, int32_t requestId)
+ {
+     AccessibilityElementInfo elementInfo;
+@@ -136,7 +136,7 @@ void SetWebFocusMoveSearchWithConditionFailResult(
+     TAG_LOGD(AceLogTag::ACE_WEB, "SetFocusMoveSearchWithConditionResult, requestId: %{public}d", requestId);
+ }
+ 
+-bool IsWebFocusRuleTypeSupported(FocusRuleType type)
++[[maybe_unused]] bool IsWebFocusRuleTypeSupported(FocusRuleType type)
+ {
+     switch (type) {
+         case FocusRuleType::DEFAULT:
+@@ -148,7 +148,7 @@ bool IsWebFocusRuleTypeSupported(FocusRuleType type)
+     }
+ }
+ 
+-bool GetWebComponentSearchSurfaceIdType(int32_t direction, int32_t focusRuleType, SearchSurfaceIdType& searchType)
++[[maybe_unused]] bool GetWebComponentSearchSurfaceIdType(int32_t direction, int32_t focusRuleType, SearchSurfaceIdType& searchType)
+ {
+     if (direction != FocusMoveDirection::FORWARD && direction != FocusMoveDirection::BACKWARD) {
+         return false;
+@@ -169,7 +169,7 @@ bool GetWebComponentSearchSurfaceIdType(int32_t direction, int32_t focusRuleType
+     return true;
+ }
+ 
+-bool IsWebDumpParamKey(const std::string& param)
++[[maybe_unused]] bool IsWebDumpParamKey(const std::string& param)
+ {
+     return param == WEB_ACC_ID_PARAM || param == WEB_ACC_FUN_PARAM;
+ }
+@@ -185,7 +185,7 @@ bool IsWebActionDumpFun(const std::string& webAccFun)
+         webAccFun == WEB_ACC_FUN_HOVER;
+ }
+ 
+-bool ParseWebAccIdParam(std::vector<std::string>::const_iterator& arg,
++[[maybe_unused]] bool ParseWebAccIdParam(std::vector<std::string>::const_iterator& arg,
+     const std::vector<std::string>::const_iterator& end, DumpInfoArgument& argument)
+ {
+     if (++arg == end) {
+@@ -196,7 +196,7 @@ bool ParseWebAccIdParam(std::vector<std::string>::const_iterator& arg,
+     return true;
+ }
+ 
+-bool ParseWebFocusMoveDumpParam(std::vector<std::string>::const_iterator& arg,
++[[maybe_unused]] bool ParseWebFocusMoveDumpParam(std::vector<std::string>::const_iterator& arg,
+     const std::vector<std::string>::const_iterator& end, DumpInfoArgument& argument)
+ {
+     if (!IsWebFocusMoveDumpFun(argument.webAccFun)) {
+@@ -208,7 +208,7 @@ bool ParseWebFocusMoveDumpParam(std::vector<std::string>::const_iterator& arg,
+     return true;
+ }
+ 
+-bool ParseWebAccFunParam(std::vector<std::string>::const_iterator& arg,
++[[maybe_unused]] bool ParseWebAccFunParam(std::vector<std::string>::const_iterator& arg,
+     const std::vector<std::string>::const_iterator& end, DumpInfoArgument& argument)
+ {
+     if (++arg == end) {
+@@ -219,7 +219,7 @@ bool ParseWebAccFunParam(std::vector<std::string>::const_iterator& arg,
+     return true;
+ }
+ 
+-bool ParseWebActionDumpParam(std::vector<std::string>::const_iterator& arg,
++[[maybe_unused]] bool ParseWebActionDumpParam(std::vector<std::string>::const_iterator& arg,
+     const std::vector<std::string>::const_iterator& end, DumpInfoArgument& argument)
+ {
+     if (!IsWebActionDumpFun(argument.webAccFun)) {
