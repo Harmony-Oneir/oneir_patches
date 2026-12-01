@@ -1,0 +1,20 @@
+diff --git a/adapter/ohos/entrance/ace_translate_manager.cpp b/adapter/ohos/entrance/ace_translate_manager.cpp
+index 31c3ab54845..15b68c4fee1 100644
+--- a/adapter/ohos/entrance/ace_translate_manager.cpp
++++ b/adapter/ohos/entrance/ace_translate_manager.cpp
+@@ -225,7 +225,15 @@ void UiTranslateManagerImpl::TraverseAddArkWebImages(const std::vector<int32_t>&
+         webQueryCallback(windowId, emptyMap, MultiImageQueryErrorCode::INVALID_WEBNODE);
+         return;
+     }
++#ifdef WEB_SUPPORTED
+     frameNode->GetPattern<NG::WebPattern>()->GetImagesByIDs(webImageIds, windowId, webQueryCallback);
++#else
++    std::map<int32_t, std::shared_ptr<Media::PixelMap>> emptyMap;
++    for (auto webImageId : webImageIds) {
++        emptyMap.emplace(webImageId, nullptr);
++    }
++    webQueryCallback(windowId, emptyMap, MultiImageQueryErrorCode::INVALID_WEBNODE);
++#endif
+ }
+ 
+ void UiTranslateManagerImpl::MarkCurrentWebImageQueryDone(int32_t currentWebId)
