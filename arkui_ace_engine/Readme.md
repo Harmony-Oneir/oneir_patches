@@ -48,3 +48,24 @@ cd foundation/arkui/ace_engine
 git apply -R --check ../../../oneir_patches/arkui_ace_engine/0001-js_accessibility_manager-build-without-web.patch \
   && echo "применён" || echo "не применён"
 ```
+
+# 0002-ace_translate_manager-build-without-web.patch
+
+Исправляет компоновку `libace_compatible.z.so` без поддержки веб-компонента (`WEB_SUPPORTED` не задан).
+
+В `adapter/ohos/entrance/ace_translate_manager.cpp` функция `UiTranslateManagerImpl::TraverseAddArkWebImages`
+(сбор картинок из веб-компонентов для перевода интерфейса) вызывает `WebPattern::GetImagesByIDs` без проверки
+`WEB_SUPPORTED`. Без webview реализация `WebPattern` не собирается, и компоновщик падает:
+`ld.lld: error: undefined symbol: OHOS::Ace::NG::WebPattern::GetImagesByIDs(...)`.
+
+Патч оборачивает вызов в `#ifdef WEB_SUPPORTED`. Без web функция отдаёт колбэку пустой результат с
+`MultiImageQueryErrorCode::INVALID_WEBNODE`, так же, как код уже делает, когда веб-узел не найден.
+При включённом `WEB_SUPPORTED` поведение не меняется.
+
+## Применить / откатить
+
+```bash
+cd foundation/arkui/ace_engine
+git apply ../../../oneir_patches/arkui_ace_engine/0002-ace_translate_manager-build-without-web.patch
+git apply -R ../../../oneir_patches/arkui_ace_engine/0002-ace_translate_manager-build-without-web.patch
+```
