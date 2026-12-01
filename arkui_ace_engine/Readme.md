@@ -69,3 +69,11 @@ cd foundation/arkui/ace_engine
 git apply ../../../oneir_patches/arkui_ace_engine/0002-ace_translate_manager-build-without-web.patch
 git apply -R ../../../oneir_patches/arkui_ace_engine/0002-ace_translate_manager-build-without-web.patch
 ```
+## Статус в апстриме
+
+В `master` уже исправлено, шире: весь веб-код в `ace_translate_manager.cpp` (`TraverseAndMatchAllWeb`,
+`GetWebInfoByRequest`, `TraverseAddArkWebImages`) обёрнут в `#ifdef WEB_SUPPORTED`. Без web в `master`
+`TraverseAddArkWebImages` только пишет `LOGW` и не вызывает колбэк: запрос завершается по таймауту
+`QUERY_IMAGES_TIMEOUT_TIME`. В этом патче колбэк сразу получает пустой результат с `INVALID_WEBNODE`.
+
+Патч нужен только для ветки 7.0. Issue не создавался. При переходе на `master` патч удалить.
