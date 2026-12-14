@@ -1,0 +1,15 @@
+diff --git a/audio/supportlibs/alsa_adapter/src/alsa_snd_render.c b/audio/supportlibs/alsa_adapter/src/alsa_snd_render.c
+index 52956e97b..ae9d618cb 100755
+--- a/audio/supportlibs/alsa_adapter/src/alsa_snd_render.c
++++ b/audio/supportlibs/alsa_adapter/src/alsa_snd_render.c
+@@ -23,8 +23,8 @@
+ #define MIN_PERIOD_SIZE                (4 * 1024)
+ #define AUDIO_RENDER_RECOVER_DELAY     (10 * 1000)
+ #define POLL_EVENT_DEF false
+-#define AUDIO_BUFFER_TIME_DEF 500000
+-#define AUDIO_PERIOD_TIME_DEF 100000
++#define AUDIO_BUFFER_TIME_DEF 80000
++#define AUDIO_PERIOD_TIME_DEF 20000
+ #define AUDIO_PERIOD_TIME_RATIO 4
+ #define BIT_COUNT_OF_BYTE       8
+ #define PCM_WAIT_TIMEOUT_MS     100
