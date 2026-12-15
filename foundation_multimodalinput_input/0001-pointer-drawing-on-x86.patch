@@ -1,0 +1,19 @@
+diff --git a/multimodalinput_mini.gni b/multimodalinput_mini.gni
+index 07b14adf3..5f4669091 100644
+--- a/multimodalinput_mini.gni
++++ b/multimodalinput_mini.gni
+@@ -90,9 +90,11 @@ declare_args() {
+     screenlock_manager_enabled = true
+   }
+ 
+-  if (is_emulator) {
+-    input_feature_pointer_drawing = false
+-  }
++  # oneir: x86_64 здесь - реальное железо, а не эмулятор:
++  # курсор рисовать некому, кроме MMI.
++  # if (is_emulator) {
++  #   input_feature_pointer_drawing = false
++  # }
+ 
+   uinput_inject_sources = [
+     "uinput/hdf_device_event_dispatch.cpp",
