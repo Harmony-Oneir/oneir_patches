@@ -1,0 +1,32 @@
+diff --git a/service/window_manager/src/pointer_drawing_manager.cpp b/service/window_manager/src/pointer_drawing_manager.cpp
+index 446d4d313..9b6b2d25d 100644
+--- a/service/window_manager/src/pointer_drawing_manager.cpp
++++ b/service/window_manager/src/pointer_drawing_manager.cpp
+@@ -1335,8 +1335,10 @@ void PointerDrawingManager::RenderThreadLoop()
+     CHKPV(rsClient);
+     receiver_ = rsClient->CreateVSyncReceiver(POINTER_CURSOR_RENDER_RECEIVER_NAME, handler_);
+     if (receiver_ == nullptr || receiver_->Init() != VSYNC_ERROR_OK) {
+-        MMI_HILOGE("Receiver init failed");
+-        return;
++        // oneir: без VSync не работает только размытие курсора. Цикл задач
++        // запускаем всё равно, иначе поток выйдет и курсор не сдвинется.
++        MMI_HILOGE("Receiver init failed, continue without vsync");
++        receiver_ = nullptr;
+     }
+     if (runner_ != nullptr) {
+         MMI_HILOGI("Render thread runner is run");
+@@ -4047,8 +4049,12 @@ void PointerDrawingManager::OnSwitchUser(int32_t userId)
+ 
+ bool PointerDrawingManager::GetCursorBlurEnabled()
+ {
+-    std::lock_guard<std::mutex> lock(cursorBlurEnableMutex_);
+-    return currentCursorBlurEnabled_;
++    // oneir: размытие курсора рисует стрелку только по VSync, а VSync до MMI
++    // на стенде не доходит - стрелка не рисуется вовсе. Поле обновляется лишь
++    // после удачного перемещения (замкнутый круг), поэтому читаем параметр.
++    static const bool enabled = OHOS::system::GetBoolParameter(
++        "rosen.multimodalinput.pc.support_blur_cursor", true);
++    return enabled;
+ }
+ 
+ bool PointerDrawingManager::IsCursorBlurEnabledUpdate()
