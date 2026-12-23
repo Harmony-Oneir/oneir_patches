@@ -1,0 +1,15 @@
+diff --git a/service/event_dispatch/src/event_dispatch_handler.cpp b/service/event_dispatch/src/event_dispatch_handler.cpp
+--- a/service/event_dispatch/src/event_dispatch_handler.cpp
++++ b/service/event_dispatch/src/event_dispatch_handler.cpp
+@@ -441,7 +441,10 @@ int32_t EventDispatchHandler::GetClientFd(int32_t pid, std::shared_ptr<PointerEvent> point)
+     if (point->GetPointerAction() != PointerEvent::POINTER_ACTION_CANCEL &&
+         point->GetPointerAction() != PointerEvent::POINTER_ACTION_HOVER_CANCEL &&
+         (point->GetSourceType() == PointerEvent::SOURCE_TYPE_TOUCHSCREEN ||
+-        point->GetSourceType() == PointerEvent::SOURCE_TYPE_MOUSE) && (pid > 0)) {
++        point->GetSourceType() == PointerEvent::SOURCE_TYPE_MOUSE ||
++        // oneir: цель событий тачпада считает UpdateMouseTarget, как у мыши, поэтому
++        // разъём ищем по pid. Иначе fd = -1 и MMI через 3 с закрывает окно.
++        point->GetSourceType() == PointerEvent::SOURCE_TYPE_TOUCHPAD) && (pid > 0)) {
+         WIN_MGR->FoldScreenRotation(point);
+         auto udsServer = InputHandler->GetUDSServer();
+         CHKPR(udsServer, INVALID_FD);
