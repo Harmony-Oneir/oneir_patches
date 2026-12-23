@@ -70,7 +70,7 @@ UDSServer: Session not found. fd:-1
 
 Ранее пробовали другую правку: пропускать тревогу при `fd == -1`. От неё отказались, потому что она скрывает настоящие обрывы связи, а не устраняет причину.
 
-Применить:
+**Применить**:
 
 ```bash
 P=$PWD/oneir/oneir_patches/foundation_multimodalinput_input/0003-touchpad-client-fd.patch
@@ -80,11 +80,18 @@ git apply "$P"
 grep -n "SOURCE_TYPE_TOUCHPAD) && (pid > 0)" service/event_dispatch/src/event_dispatch_handler.cpp
 ```
 
-Откатить:
+
+**Откатить**:
 
 ```bash
 P=$PWD/oneir/oneir_patches/foundation_multimodalinput_input/0003-touchpad-client-fd.patch
 cd foundation/multimodalinput/input
 git apply -R --check "$P"
 git apply -R "$P"
+```
+**Пересборка после изменений**:
+
+
+```bash
+./make.sh oneir:multimodalinput
 ```
