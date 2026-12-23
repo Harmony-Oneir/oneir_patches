@@ -95,3 +95,55 @@ git apply -R "$P"
 ```bash
 ./make.sh oneir:multimodalinput
 ```
+
+
+---
+
+# 0004-pointer-change-areas-group-map.patch
+
+**Проблема**
+
+Если навести курсор на край окна, курсор не меняется на стрелку изменения размера. Само изменение размера при этом работает: окно тянется за край.
+
+**Причина**
+
+Зоны смены курсора у краёв окна (`pointerChangeAreas`) служба окон передаёт в MMI правильно. Это видно в `hidumper -s MultimodalInput -a -w`: например, `pointerChangeAreas: 16 | 5 | 16 | 5 | ...`.
+
+`InputWindowsManager::UpdatePointerChangeAreas` строит по ним прямоугольники и записывает их в `windowsHotAreasMap_[groupId]`, отдельно для каждой группы дисплеев. Но обе функции `SelectPointerChangeArea` читают старое поле `windowsHotAreas_`, которое после перехода на группы дисплеев никто не заполняет. Окно там не находится, стиль курсора остаётся обычной стрелкой (`pointerStyle is :0`).
+
+**Исправление**
+
+Файл: `service/window_manager/src/input_windows_manager.cpp`.
+
+Обе функции `SelectPointerChangeArea` теперь читают зоны из `windowsHotAreasMap_`:
+
+* вариант с `WindowInfo` берёт группу окна (`windowInfo.groupId`);
+* вариант с номером окна берёт основную группу (`MAIN_GROUPID`), как и `UpdatePointerChangeAreas()` без аргументов.
+
+**Применение**
+
+Из корня дерева:
+
+```bash
+P=$PWD/oneir/oneir_patches/foundation_multimodalinput_input/0004-pointer-change-areas-group-map.patch
+cd foundation/multimodalinput/input
+git apply --check "$P"
+git apply "$P"
+grep -n "windowsHotAreasMap_\[windowInfo.groupId\]" service/window_manager/src/input_windows_manager.cpp
+```
+
+**Откат**
+
+Из корня дерева:
+```bash
+P=$PWD/oneir/oneir_patches/foundation_multimodalinput_input/0004-pointer-change-areas-group-map.patch
+cd foundation/multimodalinput/input
+git apply -R --check "$P"
+git apply -R "$P"
+```
+
+**Сборка и установка на стенд**
+
+```bash
+./make.sh multimodalinput
+```
