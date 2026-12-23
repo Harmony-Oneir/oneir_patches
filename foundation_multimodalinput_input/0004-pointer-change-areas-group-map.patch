@@ -1,0 +1,29 @@
+diff --git a/service/window_manager/src/input_windows_manager.cpp b/service/window_manager/src/input_windows_manager.cpp
+--- a/service/window_manager/src/input_windows_manager.cpp
++++ b/service/window_manager/src/input_windows_manager.cpp
+@@ -4433,8 +4433,11 @@ bool InputWindowsManager::SelectPointerChangeArea(const WindowInfo &windowInfo,
+     CALL_DEBUG_ENTER;
+     int32_t windowId = windowInfo.id;
+     bool findFlag = false;
+-    if (windowsHotAreas_.find(windowId) != windowsHotAreas_.end()) {
+-        std::vector<Rect> windowHotAreas = windowsHotAreas_[windowId];
++    // oneir: зоны смены курсора UpdatePointerChangeAreas пишет в windowsHotAreasMap_
++    // по группе дисплеев, а windowsHotAreas_ никто не заполняет. Читаем из карты группы.
++    auto &hotAreas = windowsHotAreasMap_[windowInfo.groupId];
++    if (hotAreas.find(windowId) != hotAreas.end()) {
++        std::vector<Rect> windowHotAreas = hotAreas[windowId];
+         MMI_HILOG_CURSORD("windowHotAreas size:%{public}zu, windowId:%{public}d, pid:%{public}d",
+             windowHotAreas.size(), windowId, windowInfo.pid);
+         findFlag = InWhichHotArea(logicalX, logicalY, windowHotAreas, pointerStyle);
+@@ -4446,8 +4449,9 @@ bool InputWindowsManager::SelectPointerChangeArea(int32_t windowId, int32_t logi
+ {
+     CALL_DEBUG_ENTER;
+     bool findFlag = false;
+-    if (windowsHotAreas_.find(windowId) != windowsHotAreas_.end()) {
+-        std::vector<Rect> windowHotAreas = windowsHotAreas_[windowId];
++    auto &hotAreas = windowsHotAreasMap_[MAIN_GROUPID];
++    if (hotAreas.find(windowId) != hotAreas.end()) {
++        std::vector<Rect> windowHotAreas = hotAreas[windowId];
+         MMI_HILOGE("windowHotAreas size:%{public}zu, windowId:%{public}d",
+             windowHotAreas.size(), windowId);
+         findFlag = InWhichHotArea(logicalX, logicalY, windowHotAreas);
