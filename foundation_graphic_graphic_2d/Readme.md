@@ -48,6 +48,8 @@ git apply "$P"
 grep -n "pid_t pid = callingPid;" rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp
 ```
 
+После изменения пересобрать цель `./make.sh foundation/graphic/graphic_2d/rosen/modules/render_service:librender_service`.
+
 **Откат**
 
 ```bash
@@ -63,3 +65,4 @@ git apply -R "$P"
 # убедиться, что правки больше нет (команда ничего не должна вывести)
 grep -n "pid_t pid = callingPid;" rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp
 ```
+
