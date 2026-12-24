@@ -1,0 +1,15 @@
+diff --git a/rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp b/rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp
+--- a/rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp
++++ b/rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp
+@@ -594,7 +594,10 @@ int RSClientToRenderConnectionStub::OnRemoteRequest(
+         }
+         // LCOV_EXCL_START
+         case static_cast<uint32_t>(RSIClientToRenderConnectionInterfaceCode::REGISTER_APPLICATION_AGENT): {
+-            pid_t pid = GetCallingPid();
++            // oneir: вызов oneway, ядро даёт GetCallingPid() == 0, и агент приложения
++            // регистрировался под pid 0. Берём callingPid, уже исправленный в начале
++            // OnRemoteRequest (0001), иначе RS не доставляет приложению команды и завершения анимаций.
++            pid_t pid = callingPid;
+             RS_PROFILER_PATCH_PID(data, pid);
+             auto remoteObject = data.ReadRemoteObject();
+             if (remoteObject == nullptr) {
