@@ -1,0 +1,32 @@
+diff --git a/interfaces/hdi_service/src/power_supply_provider.cpp b/interfaces/hdi_service/src/power_supply_provider.cpp
+--- a/interfaces/hdi_service/src/power_supply_provider.cpp
++++ b/interfaces/hdi_service/src/power_supply_provider.cpp
+@@ -582,6 +582,28 @@ void PowerSupplyProvider::InitBatteryPath()
+             BATTERY_HILOGI(FEATURE_BATT_INFO, "system Battery path is exist");
+             return;
+         }
++        // oneir: на x86-ноутбуках (ACPI) батарея называется BAT0/BAT1. Ищем любой узел
++        // с type=Battery, иначе ниже включается заглушка с capacity=11 в /data/service/el0/battery.
++        bool hasBatteryNode = false;
++        DIR* dir = opendir(POWER_SUPPLY_BASE_PATH.c_str());
++        if (dir != nullptr) {
++            struct dirent* entry = nullptr;
++            while (!hasBatteryNode && (entry = readdir(dir)) != nullptr) {
++                if (entry->d_name[0] == '.') {
++                    continue;
++                }
++                std::string typePath = POWER_SUPPLY_BASE_PATH + "/" + entry->d_name + "/type";
++                char buf[MAX_BUFF_SIZE] = {0};
++                if (ReadSysfsFile(typePath.c_str(), buf, sizeof(buf)) == HDF_SUCCESS) {
++                    hasBatteryNode = (strcmp(buf, POWER_SUPPLY_BATTERY.c_str()) == 0);
++                }
++            }
++            closedir(dir);
++        }
++        if (hasBatteryNode) {
++            BATTERY_HILOGI(FEATURE_BATT_INFO, "system battery node with type Battery is exist");
++            return;
++        }
+         InitDefaultSysfs();
+     }
+     InitChargerSysfs();
