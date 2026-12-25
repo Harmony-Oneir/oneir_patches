@@ -1,0 +1,25 @@
+diff --git a/services/bundlemgr/src/installd/installd_host_impl.cpp b/services/bundlemgr/src/installd/installd_host_impl.cpp
+--- a/services/bundlemgr/src/installd/installd_host_impl.cpp
++++ b/services/bundlemgr/src/installd/installd_host_impl.cpp
+@@ -805,8 +805,9 @@
+         std::string databaseParentDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::DATABASE;
+         std::string databaseDir = databaseParentDir + createDirParam.bundleName;
+         mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) : (S_IRWXU | S_IRWXG);
++        // oneir: группа ddms + setgid, чтобы distributeddata (datashare, silent proxy) открывал базы приложения
+         if (!InstalldOperator::MkOwnerDir(
+-            databaseDir, mode, createDirParam.uid, createDirParam.uid)) {
++            databaseDir, mode | S_ISGID, createDirParam.uid, ServiceConstants::DATABASE_DIR_GID)) {
+             LOG_E(BMS_TAG_INSTALLD, "CreateBundle databaseDir MkOwnerDir failed errno:%{public}d", errno);
+             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
+         }
+@@ -961,7 +962,9 @@
+     std::string databaseParentDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::DATABASE;
+     std::string databaseDir = databaseParentDir + createDirParam.bundleName;
+     mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) : (S_IRWXU | S_IRWXG);
+-    if (!InstalldOperator::MkOwnerDir(databaseDir, mode, createDirParam.uid, createDirParam.gid)) {
++    // oneir: группа ddms + setgid, чтобы distributeddata (datashare, silent proxy) открывал базы приложения
++    if (!InstalldOperator::MkOwnerDir(databaseDir, mode | S_ISGID, createDirParam.uid,
++        ServiceConstants::DATABASE_DIR_GID)) {
+         LOG_E(BMS_TAG_INSTALLD, "CreateBundle databaseDir MkOwnerDir failed errno:%{public}d", errno);
+         return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
+     }
