@@ -8,15 +8,17 @@
 
 **Применить**: 
 ```bash
-cd drivers/peripheral/battery
-git apply ../../../oneir/oneir_patches/drivers_peripheral_battery/0001-battery-acpi-bat0-node.patch
+cd drivers/peripheral
+git apply --check --directory=battery ../../oneir/oneir_patches/drivers_peripheral_battery/0001-battery-acpi-bat0-node.patch
+git apply -v --directory=battery ../../oneir/oneir_patches/drivers_peripheral_battery/0001-battery-acpi-bat0-node.patch
+grep -n hasBatteryNode battery/interfaces/hdi_service/src/power_supply_provider.cpp
 ```
 
 **Откатить**:
 
 ```bash
-cd drivers/peripheral/battery
-git apply -R ../../../oneir/oneir_patches/drivers_peripheral_battery/0001-battery-acpi-bat0-node.patch
+cd drivers/peripheral
+git apply -R -v --directory=battery ../../oneir/oneir_patches/drivers_peripheral_battery/0001-battery-acpi-bat0-node.patch
 ```
 
 **Сборка**:
