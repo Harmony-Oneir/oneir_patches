@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: oneir <oneir@local>
+Date: Mon, 28 Dec 2026 19:16:38 +0200
+Subject: [PATCH] =?UTF-8?q?opengl=5Fwrapper:=20=D1=82=D0=B5=D1=81=D1=82?=
+ =?UTF-8?q?=D1=8B=20=D1=81=D0=BE=D0=B1=D0=B8=D1=80=D0=B0=D1=8E=D1=82=D1=81?=
+ =?UTF-8?q?=D1=8F=20=D1=81=20graphic=5F2d=5Ffeature=5Fenable=5Fopengl=5Fto?=
+ =?UTF-8?q?=5Fvulkan?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+В test/unittest/BUILD.gn при включённой фиче стоит
+    defines += [ "OPENGL_WRAPPER_ENABLE_GL4" ]
+но в этой цели defines раньше нигде не заведён, а в gn += к незаведённой
+переменной — ошибка. Генерация gn обрывается:
+    BUILD.gn:53:5: Undefined identifier.
+С выключенной фичей (так по умолчанию) до строки дело не доходит, поэтому
+недосмотр незаметен. В самой обёртке (opengl_wrapper/BUILD.gn) перед +=
+стоит defines = [] — там всё верно.
+
+Заменяем += на =.
+---
+ frameworks/opengl_wrapper/test/unittest/BUILD.gn | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/frameworks/opengl_wrapper/test/unittest/BUILD.gn b/frameworks/opengl_wrapper/test/unittest/BUILD.gn
+--- a/frameworks/opengl_wrapper/test/unittest/BUILD.gn
++++ b/frameworks/opengl_wrapper/test/unittest/BUILD.gn
+@@ -50,7 +50,7 @@
+   ]
+ 
+   if (graphic_2d_feature_enable_opengl_to_vulkan) {
+-    defines += [ "OPENGL_WRAPPER_ENABLE_GL4" ]
++    defines = [ "OPENGL_WRAPPER_ENABLE_GL4" ]
+   }
+ 
+   external_deps = [
+-- 
+2.43.0
