@@ -66,3 +66,47 @@ git apply -R "$P"
 grep -n "pid_t pid = callingPid;" rosen/modules/render_service/core/transaction/zidl/rs_client_to_render_connection_stub.cpp
 ```
 
+# 0004-opengl-wrapper-unittest-defines.patch
+
+**Зачем**
+
+Для OpenGL (Mesa zink поверх Vulkan) в `productdefine/common/products/oneir.json` у компонента `graphic_2d` включена фича:
+
+```
+"graphic_2d_feature_enable_opengl_to_vulkan = true"
+```
+
+С ней обёртка EGL/GLES OpenHarmony (`frameworks/opengl_wrapper`, цели `EGL`, `GLESv3`) умеет передавать вызовы в `libEGL_mesa.so` — процессам, у которых задано `NEED_OPENGL=1` и на устройстве стоит `const.graphic.gl_to_vk_support=true`.
+
+Но при включённой фиче генерация gn обрывается ещё до сборки:
+
+```
+ERROR at //foundation/graphic/graphic_2d/frameworks/opengl_wrapper/test/unittest/BUILD.gn:53:5: Undefined identifier.
+    defines += [ "OPENGL_WRAPPER_ENABLE_GL4" ]
+```
+
+В цели тестов `defines` раньше нигде не заведён, а в `gn +=` к незаведённой переменной — ошибка. С выключенной фичей (так по умолчанию) до этой строки дело не доходит, поэтому недосмотр незаметен. В самой обёртке (`opengl_wrapper/BUILD.gn`) перед `+=` стоит `defines = []` — там всё верно.
+
+Патч заменяет `+=` на `=` в строке 53. Затрагивает один файл: `frameworks/opengl_wrapper/test/unittest/BUILD.gn`.
+
+**Как применить**
+
+```bash
+cd /mnt/ohos/OpenHarmony7/foundation/graphic/graphic_2d
+git apply --check -v ../../../oneir/oneir_patches/foundation_graphic_graphic_2d/0004-opengl-wrapper-unittest-defines.patch
+git apply -v ../../../oneir/oneir_patches/foundation_graphic_graphic_2d/0004-opengl-wrapper-unittest-defines.patch
+```
+
+**Как проверить**
+
+```bash
+sed -n '53p' frameworks/opengl_wrapper/test/unittest/BUILD.gn
+```
+Применён — `defines = [ "OPENGL_WRAPPER_ENABLE_GL4" ]`. Не применён — `defines += [ ... ]`.
+
+**Как откатить**
+
+```bash
+cd /mnt/ohos/OpenHarmony7/foundation/graphic/graphic_2d
+git apply -R -v ../../../oneir/oneir_patches/foundation_graphic_graphic_2d/0004-opengl-wrapper-unittest-defines.patch
+```
